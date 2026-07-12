@@ -701,6 +701,35 @@ def test_correlation(image_comparer):
     save_and_compare_images("correlation")
 
 
+def test_correlation_numbers_not_transposed():
+    # the (row, col) correlation value used to be written at matplotlib
+    # position (row + 0.5, col + 0.5) instead of (col + 0.5, row + 0.5),
+    # transposing the printed numbers relative to the colored cells
+    # underneath them. A real correlation matrix is symmetric, so this
+    # is only observable with an asymmetric matrix.
+    pbmc = pbmc68k_reduced()
+    sc.tl.dendrogram(pbmc, "bulk_labels")
+    dendrogram_key = next(k for k in pbmc.uns if k.startswith("dendrogram"))
+    n = pbmc.uns[dendrogram_key]["correlation_matrix"].shape[0]
+    fake_matrix = np.arange(n * n, dtype=float).reshape(n, n)
+    pbmc.uns[dendrogram_key]["correlation_matrix"] = fake_matrix
+
+    axs = sc.pl.correlation_matrix(
+        pbmc,
+        "bulk_labels",
+        show=False,
+        show_correlation_numbers=True,
+        dendrogram=False,
+    )
+    corr_ax = (axs[0] if isinstance(axs, list) else axs).figure.axes[0]
+
+    assert len(corr_ax.texts) == fake_matrix.size
+    for text in corr_ax.texts:
+        x, y = text.get_position()
+        row, col = int(y - 0.5), int(x - 0.5)
+        assert text.get_text() == f"{fake_matrix[row, col]:.2f}"
+
+
 _RANK_GENES_GROUPS_PARAMS = [
     pytest.param(
         partial(sc.pl.rank_genes_groups, n_genes=12, n_panels_per_row=3, show=False),

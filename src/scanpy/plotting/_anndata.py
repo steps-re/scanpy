@@ -1943,8 +1943,8 @@ def correlation_matrix(  # noqa: PLR0912, PLR0913, PLR0915
     if show_correlation_numbers:
         for row, col in product(range(num_rows), repeat=2):
             corr_matrix_ax.text(
-                row + 0.5,
                 col + 0.5,
+                row + 0.5,
                 f"{corr_matrix[row, col]:.2f}",
                 ha="center",
                 va="center",
