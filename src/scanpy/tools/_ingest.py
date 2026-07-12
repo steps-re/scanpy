@@ -235,6 +235,7 @@ class Ingest:
     _pca_centered: bool
     _pca_mask: str | None
     _pca_basis: np.ndarray
+    _pca_mean: np.ndarray
     # adata
     _adata_ref: AnnData
     _adata_new: AnnData | None
@@ -351,6 +352,13 @@ class Ingest:
         else:
             self._pca_basis = adata.varm["PCs"]
 
+        if self._pca_centered:
+            ref_x = adata.X
+            ref_x = ref_x.toarray() if isinstance(ref_x, CSBase) else ref_x
+            if self._pca_mask:
+                ref_x = ref_x[:, adata.var[self._pca_mask].to_numpy()]
+            self._pca_mean = ref_x.mean(axis=0)
+
     def __init__(
         self,
         adata: AnnData,
@@ -406,7 +414,7 @@ class Ingest:
         if self._pca_mask:
             x = x[:, self._adata_ref.var["highly_variable"]]
         if self._pca_centered:
-            x -= x.mean(axis=0)
+            x -= self._pca_mean
         x_pca = np.dot(x, self._pca_basis[:, :n_pcs])
         return x_pca
 

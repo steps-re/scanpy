@@ -69,6 +69,49 @@ def test_representation(adatas):
     assert ing._obsm["rep"] is adata_new.X
 
 
+def test_pca_projection_uses_reference_mean(adatas):
+    # Ingest._pca centered new data with its own mean instead of the
+    # reference data's mean, which is what the PCA basis was actually
+    # computed relative to. Projecting new data with a different mean
+    # than the training data silently produces the wrong PCA coordinates.
+    adata_ref = adatas[0].copy()
+    adata_new = adatas[1].copy()
+
+    ing = sc.tl.Ingest(adata_ref)
+    ing.fit(adata_new)
+    x_pca = ing._obsm["rep"]
+
+    ref_mean = adata_ref.X.mean(axis=0)
+    expected = np.dot(adata_new.X - ref_mean, adata_ref.varm["PCs"][:, : x_pca.shape[1]])
+
+    np.testing.assert_allclose(x_pca, expected, atol=1e-4)
+
+
+def test_pca_projection_uses_reference_mean_masked(adatas):
+    # same as test_pca_projection_uses_reference_mean, but with a
+    # `mask_var` (e.g. highly_variable genes) PCA, exercising the masked
+    # code path for both the basis and the reference mean.
+    adata_ref = adatas[0].copy()
+    adata_new = adatas[1].copy()
+
+    sc.pp.highly_variable_genes(adata_ref)
+    sc.pp.pca(adata_ref, mask_var="highly_variable")
+    sc.pp.neighbors(adata_ref)
+
+    ing = sc.tl.Ingest(adata_ref)
+    ing.fit(adata_new)
+    x_pca = ing._obsm["rep"]
+
+    mask = adata_ref.var["highly_variable"].to_numpy()
+    ref_mean = adata_ref.X[:, mask].mean(axis=0)
+    expected = np.dot(
+        adata_new.X[:, mask] - ref_mean,
+        adata_ref.varm["PCs"][mask][:, : x_pca.shape[1]],
+    )
+
+    np.testing.assert_allclose(x_pca, expected, atol=1e-4)
+
+
 def test_neighbors(adatas):
     adata_ref = adatas[0].copy()
     adata_new = adatas[1].copy()
