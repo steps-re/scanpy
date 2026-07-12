@@ -796,7 +796,7 @@ def read_params(
             if "=" not in line_raw or (as_header and not line_raw.startswith("#")):
                 continue
             line = line_raw[1:] if line_raw.startswith("#") else line_raw
-            key, val = line.split("=")
+            key, val = line.split("=", 1)
             key = key.strip()
             val = val.strip()
             params[key] = convert_string(val)

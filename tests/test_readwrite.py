@@ -12,7 +12,7 @@ from packaging.version import Version
 
 import scanpy as sc
 from scanpy._compat import pkg_version
-from scanpy.readwrite import _slugify
+from scanpy.readwrite import _slugify, read_params
 from testing.scanpy._pytest.marks import needs
 
 if TYPE_CHECKING:
@@ -33,6 +33,16 @@ if TYPE_CHECKING:
 )
 def test_slugify(path):
     assert _slugify(path) == "C-foo-bar"
+
+
+def test_read_params_value_with_equals_sign(tmp_path):
+    # https://github.com/scverse/scanpy - value containing "=" used to raise
+    # ValueError: too many values to unpack, since `split("=")` split on
+    # every "=" instead of just the first one.
+    params_path = tmp_path / "params.txt"
+    params_path.write_text("backup_url=https://example.com/data?a=1&b=2\n")
+    params = read_params(params_path)
+    assert params["backup_url"] == "https://example.com/data?a=1&b=2"
 
 
 def test_read_ext_match(tmp_path):
