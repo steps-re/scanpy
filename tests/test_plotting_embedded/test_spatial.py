@@ -9,6 +9,8 @@ import pytest
 from matplotlib.testing.compare import compare_images
 
 import scanpy as sc
+from scanpy._settings import Default
+from scanpy.plotting._tools.scatterplots import _check_img
 
 HERE: Path = Path(__file__).parent
 ROOT = HERE.parent / "_images"
@@ -68,6 +70,16 @@ def test_visium_empty_img_key(image_comparer):  # visium coordinates but image e
 
     sc.pl.embedding(adata, basis="spatial", color="array_row", show=False)
     save_and_compare_images("spatial_visium_embedding")
+
+
+def test_check_img_no_default_key():
+    # `_check_img` used to call `next()` without a default when looking for
+    # a "hires"/"lowres" image key, raising StopIteration if the spatial
+    # data has images under other keys only.
+    spatial_data = {"images": {"custom_res": np.zeros((2, 2, 3))}}
+    img, img_key = _check_img(spatial_data, img=None, img_key=Default())
+    assert img is None
+    assert img_key is None
 
 
 def test_spatial_general(image_comparer):  # general coordinates
