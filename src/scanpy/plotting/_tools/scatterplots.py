@@ -1395,7 +1395,7 @@ def _check_crop_coord(
     if crop_coord is None:
         return None
     if len(crop_coord) != 4:
-        msg = "Invalid crop_coord of length {len(crop_coord)}(!=4)"
+        msg = f"Invalid crop_coord of length {len(crop_coord)}(!=4)"
         raise ValueError(msg)
     crop_coord = tuple(c * scale_factor for c in crop_coord)
     return crop_coord

@@ -9,6 +9,7 @@ import pytest
 from matplotlib.testing.compare import compare_images
 
 import scanpy as sc
+from scanpy.plotting._tools.scatterplots import _check_crop_coord
 
 HERE: Path = Path(__file__).parent
 ROOT = HERE.parent / "_images"
@@ -68,6 +69,13 @@ def test_visium_empty_img_key(image_comparer):  # visium coordinates but image e
 
     sc.pl.embedding(adata, basis="spatial", color="array_row", show=False)
     save_and_compare_images("spatial_visium_embedding")
+
+
+def test_check_crop_coord_bad_length_message():
+    # the error message was missing the "f" prefix, so it showed the
+    # literal "{len(crop_coord)}" instead of the actual length.
+    with pytest.raises(ValueError, match=r"Invalid crop_coord of length 3\(!=4\)"):
+        _check_crop_coord((1, 2, 3), scale_factor=1.0)
 
 
 def test_spatial_general(image_comparer):  # general coordinates
