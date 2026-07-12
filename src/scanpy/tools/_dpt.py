@@ -1026,7 +1026,7 @@ class DPT(Neighbors):
         if a.size != b.size:
             msg = "a and b need to have the same size"
             raise ValueError(msg)
-        if a.ndim != b.ndim != 1:
+        if a.ndim != 1 or b.ndim != 1:
             msg = "a and b need to be one-dimensional arrays"
             raise ValueError(msg)
         import scipy as sp
