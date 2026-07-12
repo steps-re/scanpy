@@ -99,9 +99,7 @@ def spring_project(  # noqa: PLR0912, PLR0915
     # Make project directory and subplot directory (subplot has same name as project)
     # For now, the subplot is just all cells in adata
     project_dir = Path(project_dir)
-    subplot_dir = (
-        project_dir.parent if subplot_name is None else project_dir / subplot_name
-    )
+    subplot_dir = project_dir if subplot_name is None else project_dir / subplot_name
     subplot_dir.mkdir(parents=True, exist_ok=True)
     print(f"Writing subplot to {subplot_dir}")
 
