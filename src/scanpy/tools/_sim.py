@@ -169,7 +169,7 @@ def sample_dynamic_data(**params):  # noqa: PLR0912, PLR0915
                                 Coupl[gp, g] = 0.7
                     # check that the coupling matrix does not have eigenvalues
                     # greater than 1, which would lead to an exploding var process
-                    if max(sp.linalg.eig(Coupl)[0]) < 1:
+                    if np.max(np.abs(sp.linalg.eig(Coupl)[0])) < 1:
                         break
                 nrOffEdges_list[sample] = nrOffEdges
                 grnsim.set_coupl(Coupl)
@@ -668,6 +668,7 @@ class GRNsim:
                     self.Adj[i, j_par] = 1
                 else:
                     self.Adj[i, i] = 1
+            self.Adj_signed = np.sign(self.Adj)
         self.Adj = np.abs(np.array(self.Adj_signed))
         # settings.m(0,self.Adj)
 
