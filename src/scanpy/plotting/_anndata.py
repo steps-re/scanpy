@@ -2350,8 +2350,8 @@ def _get_dendrogram_key(
         if groupby != existing_groupby:
             msg = (
                 "Incompatible observations. The precomputed dendrogram contains "
-                f"information for the observation: {groupby!r} while the plot is "
-                f"made for the observation: {existing_groupby!r}. "
+                f"information for the observation: {existing_groupby!r} while the plot "
+                f"is made for the observation: {groupby!r}. "
                 "Please run `sc.tl.dendrogram` using the right observation.'"
             )
             raise ValueError(msg)

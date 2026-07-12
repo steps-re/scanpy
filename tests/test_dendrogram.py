@@ -27,6 +27,28 @@ def test_dendrogram_key_added(groupby, key_added):
     assert key_added in adata.uns
 
 
+def test_dendrogram_groupby_mismatch_message():
+    # the error message swapped `groupby` (the current plot call) and
+    # `existing_groupby` (what the precomputed dendrogram actually has),
+    # so it told users the opposite of what was wrong.
+    adata = pbmc68k_reduced()
+    sc.tl.dendrogram(
+        adata, groupby="bulk_labels", use_rep="X_pca", key_added="dendrogram_bulk_labels"
+    )
+    with pytest.raises(ValueError, match="Incompatible observations") as e:
+        sc.pl.heatmap(
+            adata,
+            var_names=["CD3D"],
+            groupby="phase",
+            dendrogram="dendrogram_bulk_labels",
+            show=False,
+        )
+    msg = str(e.value)
+    # the dendrogram was computed for bulk_labels, the plot asks for phase
+    assert "contains" in msg
+    assert msg.index("bulk_labels") < msg.index("phase")
+
+
 REP_PCA_0 = [
     *(1.50808525e00, -1.67258829e-01, -7.12063432e-01, -2.07935140e-01),
     *(-3.55730444e-01, -2.24421427e-01, -1.46907698e-02, -7.01090470e-02),
