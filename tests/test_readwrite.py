@@ -12,7 +12,7 @@ from packaging.version import Version
 
 import scanpy as sc
 from scanpy._compat import pkg_version
-from scanpy.readwrite import _slugify
+from scanpy.readwrite import _slugify, is_valid_filename
 from testing.scanpy._pytest.marks import needs
 
 if TYPE_CHECKING:
@@ -33,6 +33,13 @@ if TYPE_CHECKING:
 )
 def test_slugify(path):
     assert _slugify(path) == "C-foo-bar"
+
+
+def test_is_valid_filename_multi_suffix():
+    # `Path.suffixes` already includes the leading dot on each suffix
+    # (e.g. [".tar", ".gz"]), so joining them with "." produced "tar..gz"
+    # which never matched the expected extension.
+    assert is_valid_filename(PurePosixPath("foo.tar.gz"), ext="tar.gz")
 
 
 def test_read_ext_match(tmp_path):

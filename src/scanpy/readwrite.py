@@ -1168,7 +1168,7 @@ def is_valid_filename(
     """Check whether the argument is a filename."""
     ext_from_file = filename.suffixes
     if ext is not None:
-        if not (joined_file_ext := ".".join(ext_from_file)).endswith(ext):
+        if not (joined_file_ext := "".join(ext_from_file)).endswith(ext):
             msg = f"{joined_file_ext} does not end in expected extension {ext}"
             raise ValueError(msg)
         return ext if return_ext else True
