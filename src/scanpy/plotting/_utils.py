@@ -265,8 +265,6 @@ def timeseries_as_heatmap(
     plt.yticks(range(X.shape[0]), var_names)
     for h in highlights_x:
         plt.plot([h, h], [0, X.shape[0]], "--", color="black")
-    plt.xlim([0, X.shape[1] - 1])
-    plt.ylim([0, X.shape[0] - 1])
 
 
 # -------------------------------------------------------------------------------

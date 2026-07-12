@@ -9,7 +9,7 @@ from anndata import AnnData
 from matplotlib import colormaps
 
 from scanpy.plotting._anndata import _check_if_annotations
-from scanpy.plotting._utils import validate_palette
+from scanpy.plotting._utils import timeseries_as_heatmap, validate_palette
 
 if TYPE_CHECKING:
     from typing import Any, Literal
@@ -18,6 +18,23 @@ if TYPE_CHECKING:
 
 
 viridis = cast("ListedColormap", colormaps["viridis"])
+
+
+def test_timeseries_as_heatmap_full_extent():
+    # explicit xlim/ylim calls cropped half a row/column off each edge of
+    # the heatmap (imshow cells span center +/- 0.5, but the limits were
+    # set to [0, n - 1] instead of the full [-0.5, n - 0.5] extent).
+    import matplotlib.pyplot as plt
+
+    rng = np.random.default_rng(0)
+    x = rng.random((10, 4))
+    timeseries_as_heatmap(x, var_names=np.array(["a", "b", "c", "d"]))
+    ax = plt.gca()
+    try:
+        assert ax.get_xlim() == (-0.5, x.shape[0] - 0.5)
+        assert ax.get_ylim() == (x.shape[1] - 0.5, -0.5)
+    finally:
+        plt.close(ax.figure)
 
 
 @pytest.mark.parametrize(
