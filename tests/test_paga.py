@@ -104,6 +104,23 @@ def test_paga_path(image_comparer, pbmc) -> None:
     save_and_compare_images("paga_path")
 
 
+def test_paga_positions_from_gdf(tmp_path, pbmc) -> None:
+    # `pos=<path to .gdf file>` used to always raise ValueError because
+    # pandas no longer accepts header=-1 ("Passing negative integer to
+    # header is invalid").
+    n = len(pbmc.obs["bulk_labels"].cat.categories)
+    lines = [
+        "nodedef>name VARCHAR,label VARCHAR,col3 VARCHAR,col4 VARCHAR,"
+        "x DOUBLE,y DOUBLE\n",
+        *(f"{i},n{i},a,b,{float(i)},{float(i * 2)}\n" for i in range(n)),
+        "edgedef>node1 VARCHAR,node2 VARCHAR\n",
+    ]
+    gdf_path = tmp_path / "positions.gdf"
+    gdf_path.write_text("".join(lines))
+
+    sc.pl.paga(pbmc, pos=str(gdf_path), show=False)
+
+
 def test_paga_compare(image_comparer):
     # Tests that https://github.com/scverse/scanpy/issues/1887 is fixed
     save_and_compare_images = partial(image_comparer, ROOT, tol=15)

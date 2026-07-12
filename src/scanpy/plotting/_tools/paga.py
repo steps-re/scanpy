@@ -790,7 +790,7 @@ def _paga_graph(  # noqa: PLR0912, PLR0913, PLR0915
                 s += line
         from io import StringIO
 
-        df = pd.read_csv(StringIO(s), header=-1)
+        df = pd.read_csv(StringIO(s), header=None)
         pos_array = df[[4, 5]].to_numpy()
 
     # convert to dictionary
