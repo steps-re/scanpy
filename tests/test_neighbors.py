@@ -272,6 +272,19 @@ def test_restore_n_neighbors(neigh, conv):
     assert neigh_restored.n_neighbors == 1
 
 
+def test_restore_n_neighbors_no_params_no_distances_no_connectivities():
+    # Constructing Neighbors from an old-style `.uns["neighbors"]` dict
+    # that has no `params`, no `distances`, and no `connectivities` (e.g.
+    # only `rp_forest`) used to raise AttributeError from
+    # `self._distances.shape` since `self._distances` stayed None: the
+    # `if self._connectivities is None` guard didn't also check that
+    # `self._distances` was actually present.
+    ad = AnnData(np.array(X))
+    ad.uns["neighbors"] = {}
+    neigh_restored = Neighbors(ad)
+    assert not hasattr(neigh_restored, "n_neighbors")
+
+
 def test_neighbors_distance_equivalence() -> None:
     adata = pbmc68k_reduced()
     adata_d = adata.copy()

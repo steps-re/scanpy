@@ -455,11 +455,11 @@ class Neighbors:
                     )
 
                 # estimating n_neighbors
-                if self._connectivities is None:
+                if self._connectivities is None and self._distances is not None:
                     self.n_neighbors = int(
                         count_nonzero(self._distances) / self._distances.shape[0]
                     )
-                else:
+                elif self._connectivities is not None:
                     self.n_neighbors = int(
                         count_nonzero(self._connectivities)
                         / self._connectivities.shape[0]
